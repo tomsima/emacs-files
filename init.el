@@ -1356,7 +1356,7 @@
 ;;     (org-tags-view nil "marking")))
 
 (defun org-marking-list ()
-  (  (let ((org-agenda-skip-function
+  (let ((org-agenda-skip-function
          (lambda ()
            (let ((scheduled (org-entry-get nil "SCHEDULED")))
              (or
