@@ -1,0 +1,9 @@
+
+* jump to:
+** [[file:~/Documents/work-university/UG/ADMIN/26-27/drop-org-docs-here][UG-course-docs]]
+** [[file:~/.emacs.d/init.el][init.el]]
+** [[file:/etc/nixos/configuration.nix][configuration.nix]]
+** [[elisp:(my/start-scheme-session)][scheme-session]]
+** [[file:~/Documents/work-university/UG/ADMIN/teaching-record.org][teaching-record]]
+** [[file:~/Documents/define-lookups.org][define-lookups]]
+** [[file:editor-macros.org][shortcuts]]

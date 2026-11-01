@@ -1,0 +1,19 @@
+;;-*-coding: utf-8;-*-
+(define-abbrev-table 'org-mode-abbrev-table
+  '(
+    ("c." "century" nil :count 0)
+    ("canto" "Cantonese" nil :count 3)
+    ("cent" "century" nil :count 2)
+    ("ch" "Chinese" nil :count 6)
+    ("chiense" "chinese" nil :count 1)
+    ("cn" "chinese" nil :count 5)
+    ("en" "English" nil :count 1)
+    ("eng" "English" nil :count 1)
+    ("govt" "government" nil :count 5)
+    ("hk" "Hong Kong" nil :count 4)
+    ("hong kong" "HK" nil :count 0)
+    ("mand" "Mandarin" nil :count 2)
+    ("mando" "Mandarin" nil :count 3)
+    ("w" "with" nil :count 1)
+   ))
+
