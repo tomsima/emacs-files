@@ -14,101 +14,19 @@
 
 (setq default-directory "~/Documents/work-university")
 
-(add-hook 'emacs-startup-hook
+;; (add-hook 'emacs-startup-hook
+;;           (lambda ()
+;;             (find-file-noselect "~/.emacs.d/jump-to.org")))
+
+;; when launched with a file (e.g. from the file manager), show only that file
+(add-hook 'window-setup-hook
           (lambda ()
-            (find-file-noselect "~/.emacs.d/jump-to.org")))
-
-;; (defun my-open-initial-layout ()
-;;   "Open editor-macros.org on startup."
-;;   (when (= (length command-line-args) 1)
-;;     (find-file (expand-file-name "~/.emacs.d/editor-macros.org"))
-;;     (face-remap-add-relative 'default :family "Roboto Mono")
-;;     (setq default-directory "~/Documents/thinkout")
-;;     (my-org-depth)
-;;     (read-only-mode 1)))
-
-;; (add-hook 'emacs-startup-hook #'my-open-initial-layout)
-
-;; (defun day-dashboard ()
-;;   "Build a simple, centered buffer showing today's org agenda entries."
-;;   (require 'org)
-;;   (let* ((buf (get-buffer-create "*day-dashboard*"))
-;;          (today (org-today))
-;;          (date (calendar-gregorian-from-absolute today))
-;;          (files (org-agenda-files))
-;;          (start-pos nil))
-;;     (with-current-buffer buf
-;;       (let ((inhibit-read-only t))
-;;         (erase-buffer)
-
-;;         ;; --- Image at the top ---
-;;         ;; (insert "\n\n\n\n\n\n\n")
-;;         ;; (let ((img-path (expand-file-name "~/Pictures/童山1.png")))
-;;         ;;   (when (file-exists-p img-path)
-;;         ;;     (insert-image (create-image img-path nil nil :max-width 200))
-;;         ;;     (insert "\n\n")))
-
-;; 	(insert "\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
-
-;;         (setq start-pos (point))
-
-;;         ;; --- Text content ---
-;;         (insert (format-time-string "%A, %B %d\n") "\n")
-;; 	(let ((entries
-;; 	       (apply #'append
-;; 		      (mapcar
-;; 		       (lambda (file)
-;; 			 (let ((day-entries (org-agenda-get-day-entries file date))
-;; 			       (is-birthday-file (string-match-p "birthday\\.org\\'" file)))
-;; 			   (delq nil
-;; 				 (mapcar
-;; 				  (lambda (entry)
-;; 				    ;; Skip DONE items
-;; 				    (unless (equal (get-text-property 0 'todo-state entry) "DONE")
-;; 				      (if is-birthday-file
-;; 					  (concat "birthday: " entry)
-;; 					entry)))
-;; 				  day-entries)))
-;; 			 )
-;; 		       files))))
-;;   (if entries
-;;       (dolist (entry entries)
-;;         (insert (org-agenda-format-item "" entry nil nil) "\n"))
-;;     (insert "No entries for today.\n")))
-
-;;         ;; --- Center relative to actual window width ---
-;;         ;; (let ((fill-column (max 10 (1- (window-width (get-buffer-window buf))))))
-;;         ;;   (center-region start-pos (point-max)))
-
-;;         (goto-char (point-min))
-;;         (org-agenda-mode)
-;;         (setq buffer-read-only t)
-;; 	(setq-local cursor-type nil)
-;; 	(text-scale-increase 1)))
-;;     buf))
-
-;; (setq initial-buffer-choice #'day-dashboard)
-
-;; (defun refresh-day-dashboard ()
-;;   "Kill the existing *Today* buffer and recreate it."
-;;   (interactive)
-;;   (when (get-buffer "*day-dashboard*")
-;;     (kill-buffer "*day-dashboard*"))
-;;   (switch-to-buffer (day-dashboard)))
-
-;; (defun my-open-initial-layout ()
-;;   "Open editor-macros.org on startup with scratch buffer in vertical split."
-;;   (when (= (length command-line-args) 1
-;;     (find-file (expand-file-name "~/.emacs.d/editor-macros.org"))
-;;     (face-remap-add-relative 'default :family "Roboto Mono")
-;;     (setq default-directory "~/Documents/thinkout")
-;;     (my-org-depth)
-;;     (read-only-mode 1)
-;;     (split-window-right)
-;;     (other-window 1)
-;;     (switch-to-buffer "*scratch*")
-;;     (other-window 1)))
-;; (add-hook 'emacs-startup-hook #'my-open-initial-layout)
+            (when (cdr (window-list))
+              (let ((win (seq-find (lambda (w) (buffer-file-name (window-buffer w)))
+                                   (window-list))))
+                (when win
+                  (select-window win)
+                  (delete-other-windows))))))
 
 (scroll-bar-mode -1)    ; Disables visible scrollbar
 (tool-bar-mode -1)    ; Disables the toolbar
@@ -125,7 +43,10 @@
 
 ;; keep a list of recently opened files
 (require 'recentf)
+(setq recentf-max-saved-items 6
+      recentf-max-menu-items 6)
 (recentf-mode 1)
+(recentf-cleanup)
 
 ;; opens emacs fullscreen. to open maximised change `fullboth` to `maximized`
 (add-to-list 'default-frame-alist '(fullscreen . fullboth))
@@ -134,31 +55,6 @@
 (setq word-wrap t)
 (setq-default line-spacing 0)
 (setq-default line-break-mode t)
-
-(global-set-key (kbd "<escape>") 'keyboard-escape-quit)
-(global-set-key (kbd "C-<backspace>") 'backward-kill-word)
-;;(global-set-key (kbd "C-S-<end>") 'next-buffer)
-;;(global-set-key (kbd "C-S-<home>") 'previous-buffer)
-;;(global-set-key (kbd "C-a") 'mark-whole-buffer)
-;;(global-set-key (kbd "C-x C-k") 'kill-current-buffer)
-(global-set-key (kbd "C-x C-t") 'term)
-(global-set-key (kbd "<C-tab>") 'other-window)
-(global-set-key (kbd "C-+") #'enlarge-window)
-(global-set-key (kbd "C-_") #'shrink-window)
-;;(global-set-key (kbd "C-x C-<home>") 'enlarge-window-horizontally)
-;;(global-set-key (kbd "C-x C-<end>") 'shrink-window-horizontally)
-(global-set-key (kbd "C-x C-<backspace>") #'delete-indentation)
-(global-set-key (kbd "C-M-<next>") #'org-forward-heading-same-level)
-(global-set-key (kbd "C-M-<prior>") #'org-backward-heading-same-level)
-(global-set-key (kbd "C-h f") #'helpful-callable)
-(global-set-key (kbd "C-h v") #'helpful-variable)
-(global-set-key (kbd "C-h k") #'helpful-key)
-(global-set-key (kbd "C-c C-d") #'helpful-at-point)
-(global-set-key (kbd "C-f") #'isearch-forward)
-(global-set-key (kbd "C-x e") #'eval-print-last-sexp)
-;;(global-set-key (kbd "C-w") 'delete-window)
-;;(global-set-key (kbd "C-t") #'org-todo-list)
-;;(global-set-key (kbd "C-M-a") #'org-agenda-list)
 
 (setq visible-bell t)   ; Visible warning rather than audible
 (set-face-attribute 'default nil :height 150)
@@ -175,9 +71,6 @@
 
 ;; open dired folders and files in the same buffer
 (put 'dired-find-alternate-file 'disabled nil)
-(with-eval-after-load 'dired
-  (define-key dired-mode-map [mouse-2] #'dired-find-alternate-file)
-  (define-key dired-mode-map [down-mouse-2] #'dired-find-alternate-file))
 
 ;; Enable CUA mode for standard key bindings
 (cua-mode t)
@@ -278,7 +171,7 @@
  '(org-table ((t (:foreground "seashell3" :family "monospace"))))
  '(org-tag ((t (:foreground "#5d5d4f" :weight normal))))
  '(org-todo ((t (:foreground "tomato" :weight bold))))
- '(org-verbatim ((t (:background "goldenrod" :foreground "black"))))
+ '(org-verbatim ((t (:foreground "goldenrod"))))
  '(region ((t (:extend t :background "gray" :foreground "black"))))
  '(shadow ((t (:foreground "gray"))))
  '(swiper-background-match-face-2 ((t (:inherit swiper-match-face-2 :background "#ba43ba439c40"))))
@@ -386,10 +279,6 @@
 ;;   (insert "(RESTART 1)")
 ;;   (comint-send-input 1))
 
-;; shortcut to only apply when geiser mit repl open
-(with-eval-after-load 'geiser-repl
-  (define-key geiser-repl-mode-map (kbd "C-r") 'geiser-eval-interrupt))
-
 ;; convert lambda to lambda symbol
 (global-prettify-symbols-mode 1)
 (setq prettify-symbols-alist '(("lambda" . 955)))
@@ -477,27 +366,6 @@
           (lambda ()
             (prettify-symbols-mode -1)))
 
-;; KEYBINDINGS
-
-(defun my-insert-pipe ()
-  "Insert the magrittr pipe %>% with spaces."
-  (interactive)
-  (insert " %>% "))
-
-(with-eval-after-load 'ess-r-mode
-  (keymap-set ess-r-mode-map "C-c C-<end>" #'ess-eval-line)
-  (keymap-set ess-r-mode-map "M-[" #'ess-insert-assign)
-  (keymap-set ess-r-mode-map "M-]" #'my-insert-pipe))
-
-;; Open Rdired buffer:
-(add-hook 'ess-r-mode-hook
-	  '(lambda ()
-	     (local-set-key (kbd "<f9>") #'ess-rdired)))
-;; Close Rdired buffer as well:
-(add-hook 'ess-rdired-mode-hook
-	  '(lambda ()
-	     (local-set-key (kbd "<f9>") #'kill-buffer-and-window)))
-
 ;;Hook to run ess-rdired when R starts. It unfortunately throws an
 ;;error because no objects are in the environment. Load rdired AFTER
 ;;you have some env objects
@@ -554,10 +422,6 @@
 	  "~/Documents/org-agenda/timetable.org"
 	  "~/xiyi-library/xiyi-borrowing-list.org")))
 
-(with-eval-after-load 'org-agenda
-  (define-key org-agenda-mode-map [right] #'org-agenda-later)
-  (define-key org-agenda-mode-map [left] #'org-agenda-earlier))
-
 (setq org-agenda-todo-ignore-scheduled 'future) 
 
 (setq org-capture-templates
@@ -573,13 +437,6 @@
          (file "~/Documents/org-agenda/life.org")
          "** TODO %?\n  /created on/ %U")))
 
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-p") #'org-toggle-inline-images)
-  (define-key org-mode-map (kbd "C-n") #'org-next-visible-heading)
-  (define-key org-mode-map (kbd "C-c @") #'org-cite-insert)
-  (define-key org-mode-map (kbd "C-c C-<right>") #'org-cycle-list-bullet)
-  (define-key org-mode-map (kbd "`") (lambda () (interactive) (insert "*"))))
-
 (setq org-tag-alist '(("marking" . ?m)))
 
 (setq org-startup-with-inline-images t)
@@ -589,11 +446,6 @@
 ;; (add-hook 'org-mode-hook 'my-org-depth)
 
 (winner-mode 1)
-
-;; stops org clock function blocking global select text
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-S-<up>") nil)
-  (define-key org-mode-map (kbd "C-S-<down>") nil))
 
 (setq org-timer-default-timer 50)
 (setq org-clock-sound "~/.emacs.d/alarm-clock-elapsed.wav")
@@ -618,6 +470,42 @@
 
 (advice-add 'org-insert-link :around #'my-org-insert-link-filtered)
 
+;; when inserting a link to an org file, pre-fill the "Description:" prompt
+;; with the file's first level-1 heading (edit it, or clear it for a bare link).
+;; stored links (C-c l) keep their own description as before.
+(defun my/org-first-level-1-heading (file)
+  "Return the text of the first level-1 heading in org FILE, or nil.
+Uses unsaved edits if FILE is open; never visits the file."
+  (when (file-readable-p file)
+    (let ((visiting (find-buffer-visiting file)))
+      (with-temp-buffer
+        (if visiting
+            (insert (with-current-buffer visiting
+                      (save-restriction
+                        (widen)
+                        (buffer-substring-no-properties (point-min) (point-max)))))
+          (insert-file-contents file))
+        (let ((org-startup-with-inline-images nil)
+              (org-startup-with-latex-preview nil))
+          (delay-mode-hooks (org-mode)))
+        (goto-char (point-min))
+        (when (re-search-forward "^\\* " nil t)
+          ;; drop tags, TODO keyword, priority and COMMENT
+          (let ((h (org-get-heading t t t t)))
+            (and h (substring-no-properties h))))))))
+
+(defun my/org-link-description-from-heading (link desc)
+  "Default description for `org-insert-link'.
+Keep DESC if there is one; for file: links to .org files, use the
+file's first level-1 heading."
+  (or (and desc (not (string-empty-p desc)) desc)
+      (when (string-match "\\`file:\\(.+?\\.org\\)\\(?:::.*\\)?\\'" link)
+        (my/org-first-level-1-heading
+         (expand-file-name (match-string 1 link))))
+      desc))
+
+(setq org-link-make-description-function #'my/org-link-description-from-heading)
+
 (defface my-org-underline
   '((t (:underline t)))
   "Custom face for org-mode underline markup.")
@@ -640,141 +528,248 @@
 ;;             (goto-char (point-min))
 ;;             (insert "\n")))
 
+;; pixel-accurate table alignment (works with proportional / mixed CJK fonts)
+(use-package valign
+  :ensure t
+  :hook (org-mode . valign-mode)
+  :config
+  (setq valign-fancy-bar t))   ; optional: draws solid vertical bars; remove if you dislike it
+
 ;; ----------------------------------------------------------------ORG PRESENT
 
 (require 'org)
 
-;;; Centering Org Documents --------------------
+;;; Dependencies --------------------------------------------------------
 
-;; Install visual-fill-column
 (unless (package-installed-p 'visual-fill-column)
   (package-install 'visual-fill-column))
 
-(setq-local visual-fill-column-width 110)
-(setq-local visual-fill-column-center-text t)
+;;; Variables -----------------------------------------------------------
 
-;; Presenting --------------------------------
+(defvar my/fixed-width-font "Liberation Mono"
+  "The font to use for monospaced (fixed width) text.")
 
-;; ----------------------------------------------------------------ORG PRESENT
-(require 'org)
-;;; Centering Org Documents --------------------
-;; Install visual-fill-column
-(unless (package-installed-p 'visual-fill-column)
-  (package-install 'visual-fill-column))
-(setq-local visual-fill-column-width 110)
-(setq-local visual-fill-column-center-text t)
-;;; Presenting --------------------------------
+(defvar my/variable-width-font "Ubuntu Sans"
+  "The font to use for variable-pitch (document) text.")
+
+(defvar my/org-present-text-width nil
+  "Text column width while presenting.
+nil means use `fill-column', which is what the original setup effectively did.
+Try 60-90 to taste; with the enlarged font, a value that is too big leaves no
+room for margins and the text ends up flush left.")
+
+(defvar-local my/org-present-cursor-hidden nil
+  "Non-nil when the cursor is currently hidden in this org-present buffer.")
+
+;;; Start / end of presentation -----------------------------------------
+
+;; How this works: nothing global is changed. Fonts are swapped with
+;; buffer-local face remaps (the same mechanism as text-scale and
+;; variable-pitch-mode), and every buffer/frame setting that gets changed
+;; is saved first. Exiting removes exactly those remaps and puts the saved
+;; values back, so your normal fonts, Han scaling, writing mode etc. survive.
+
+(defvar-local my/org-present--state nil
+  "Plist of what `my/org-present-start' changed, used to undo it on exit.")
+
+(defconst my/org-present--local-vars
+  '(visual-fill-column-width visual-fill-column-center-text header-line-format)
+  "Buffer-local variables changed while presenting, restored on exit.")
+
 (defun my/org-present-start ()
-  (defvar my/fixed-width-font "Liberation Mono"
-    "The font to use for monospaced (fixed width) text.")
-  (defvar my/variable-width-font "Ubuntu Sans"
-    "The font to use for variable-pitch (document) text.")
-  (set-face-attribute 'default nil :font my/fixed-width-font)
-  (set-face-attribute 'fixed-pitch nil :font my/fixed-width-font)
-  (set-face-attribute 'variable-pitch nil :font my/variable-width-font)
-  (setq-local face-remapping-alist '((default (:height 1.7) variable-pitch)
-                                     (header-line (:height 4.0) variable-pitch)
-                                     (org-document-title (:height 1.9) org-document-title)
-                     (org-link (:underline nil) org-link))) ;; this stops a link line being drawn thru images
-  (setq-local org-startup-with-inline-images t)
+  "Set up the buffer and frame for presenting."
+  ;; Guard: if the hook runs twice, don't overwrite the saved state
+  ;; with the presentation's own settings.
+  (unless my/org-present--state
+    (setq my/org-present--state
+          (list
+           ;; save buffer-local vars: (VAR WAS-LOCAL VALUE)
+           :locals (mapcar (lambda (v)
+                             (list v (local-variable-p v)
+                                   (and (boundp v) (symbol-value v))))
+                           my/org-present--local-vars)
+           :vfc-mode (bound-and-true-p visual-fill-column-mode)
+           :frame (selected-frame)
+           :alpha (frame-parameter nil 'alpha)
+           ;; Fonts: buffer-local remaps, removed by cookie on exit
+           :remaps
+           (list
+            (face-remap-add-relative 'default
+                                     :family my/variable-width-font :height 1.7)
+            (face-remap-add-relative 'variable-pitch
+                                     :family my/variable-width-font)
+            (face-remap-add-relative 'fixed-pitch
+                                     :family my/fixed-width-font)
+            (face-remap-add-relative 'header-line
+                                     :family my/variable-width-font :height 4.0)
+            (face-remap-add-relative 'org-document-title :height 1.9)
+            ;; this stops a link line being drawn thru images
+            (face-remap-add-relative 'org-link :underline nil)))))
+  ;; Images
   (org-display-inline-images)
+  ;; Centering
+  (setq-local visual-fill-column-width my/org-present-text-width)
+  (setq-local visual-fill-column-center-text t)
   (visual-fill-column-mode 1)
   (visual-line-mode 1)
-  ;;(set-face-attribute 'variable-pitch nil :font "Ubuntu Sans" :weight 'light :height 1.3)
-  ;; Set transparency only in org-present
-  (set-frame-parameter (selected-frame) 'alpha '(85 . 100))
-  (add-to-list 'default-frame-alist '(alpha . (85 . 90)))
-  ;; Set a blank header line to create blank space at the top
-  (setq header-line-format " ")
-  (setq-local visual-fill-column-center-text t)
-  (visual-fill-column-adjust))
-(defun my/org-present-prepare-slide (buffer-name heading)
-  "Prepare each slide by unfolding only the current section."
-  ;; Show only top-level headlines
-  (org-overview)
-  ;; Unfold the current entry
-  (org-show-entry)
-  ;; Show only direct subheadings of the slide but don't expand them
-  (org-show-children)
-  (org-display-inline-images))
+  (visual-fill-column-adjust)
+  ;; Transparency (this frame only, only while presenting)
+  (set-frame-parameter nil 'alpha '(85 . 100))
+  ;; Blank header line to create blank space at the top
+  (setq-local header-line-format " ")
+  ;; Hide the cursor, and record that state so the toggle stays in sync
+  (org-present-hide-cursor)
+  (setq my/org-present-cursor-hidden t))
+
 (defun my/org-present-end ()
-  ;; Stop centering the document
-  (visual-fill-column-mode 0)
-  ;;(visual-line-mode 0)
-  ;; Reset font customizations by clearing face remapping
-  (setq-local face-remapping-alist nil)
-  ;; Reset transarency when exiting org-present
-  (set-frame-parameter (selected-frame) 'alpha '(100 . 100))
-  (setq default-frame-alist (assq-delete-all 'alpha default-frame-alist))
-  ;; Remove inline images
-  (org-remove-inline-images)
-  ;; Reset header line format
-  (setq header-line-format nil))
+  "Undo exactly what `my/org-present-start' changed."
+  (when-let ((state my/org-present--state))
+    ;; Fonts: remove only our remaps (keeps variable-pitch-mode,
+    ;; Han scaling, invert-text etc.)
+    (mapc #'face-remap-remove-relative (plist-get state :remaps))
+    ;; Centering / header line: put back previous values
+    (visual-fill-column-mode -1)
+    (pcase-dolist (`(,var ,was-local ,val) (plist-get state :locals))
+      (if was-local
+          (set (make-local-variable var) val)
+        (kill-local-variable var)))
+    ;; re-enable writing mode if it was on before presenting
+    (when (plist-get state :vfc-mode)
+      (visual-fill-column-mode 1))
+    ;; Transparency
+    (let ((frame (plist-get state :frame)))
+      (when (frame-live-p frame)
+        ;; a saved value of nil ("never set") doesn't make X redraw the
+        ;; window opaque, so fall back to an explicit fully-opaque value
+        (set-frame-parameter frame 'alpha
+                             (or (plist-get state :alpha) '(100 . 100)))))
+    (setq my/org-present--state nil))
+  ;; Images: back to your normal setting (on, via org-startup-with-inline-images)
+  (if org-startup-with-inline-images
+      (org-display-inline-images)
+    (org-remove-inline-images))
+  ;; Bring the cursor back
+  (org-present-show-cursor)
+  (setq my/org-present-cursor-hidden nil)
+  (force-mode-line-update)
+  (redraw-frame))
+
+(defun my/org-present-toggle ()
+  "Start presenting the current Org buffer, or stop if already presenting."
+  (interactive)
+  (require 'org-present)
+  (if (bound-and-true-p org-present-mode)
+      (org-present-quit)
+    (org-present)))
+
+(defun my/org-present-prepare-slide (_buffer-name _heading)
+  "Prepare each slide by unfolding only the current section."
+  (org-overview)       ; show only top-level headlines
+  (org-show-entry)     ; unfold the current entry
+  (org-show-children)  ; show direct subheadings without expanding them
+  (org-display-inline-images))
+
+;;; TAB: reveal the next folded heading on the slide --------------------
+
+(defun my/org-present-unfold-next ()
+  "Unfold the next folded heading on the current slide.
+Unlike `org-cycle', this never folds anything: each press reveals the
+next heading (after point) whose contents are still hidden."
+  (interactive)
+  (let ((target
+         (save-excursion
+           (catch 'found
+             (while (outline-next-heading)   ; stays inside the slide's narrowing
+               ;; the `t' arg means "hidden by folding only": org-present
+               ;; hides heading stars with overlays, which must be ignored
+               (when (and (not (org-invisible-p (point) t))          ; heading is visible
+                          (org-invisible-p (line-end-position) t))   ; its contents are folded
+                 (throw 'found (point))))
+             nil))))
+    (if (not target)
+        (message "Nothing left to unfold on this slide")
+      (goto-char target)
+      (org-show-entry)      ; unfold its text
+      (org-show-children)   ; show its subheadings, still folded
+      (org-display-inline-images))))
+
+;;; Cursor toggle (C-c C-c) ---------------------------------------------
+
 (defun my/org-present-toggle-cursor ()
   "Toggle cursor visibility in org-present mode."
   (interactive)
-  (if (not (bound-and-true-p my/org-present-cursor-hidden))
+  (if my/org-present-cursor-hidden
       (progn
-        (org-present-hide-cursor)
-        (setq my/org-present-cursor-hidden t))
-    (org-present-show-cursor)
-    (setq my/org-present-cursor-hidden nil)))
-(eval-after-load "org-present"
-  '(progn
-     (add-hook 'org-present-mode-hook
-               (lambda ()
-                 (org-present-hide-cursor)))     ;; This line hides the cursor
-     (add-hook 'org-present-mode-quit-hook
-               (lambda ()
-                 (org-present-show-cursor)))     ;; This line shows the cursor when quitting
-     ;; Bind C-c C-c to toggle cursor visibility
-     (add-hook 'org-present-mode-hook
-               (lambda ()
-                 (local-set-key (kbd "C-c C-c") #'my/org-present-toggle-cursor)))))
+        (org-present-show-cursor)
+        (setq my/org-present-cursor-hidden nil))
+    (org-present-hide-cursor)
+    (setq my/org-present-cursor-hidden t)))
+
+;;; Arrow keys: change slides only in xah-fly-keys command mode ---------
+
+(defun my/xah-command-mode-p ()
+  "Return non-nil when xah-fly-keys is on and in command mode (not insert)."
+  (and (bound-and-true-p xah-fly-keys)
+       (not (if (boundp 'xah-fly-insert-state-p)           ; newer versions
+                xah-fly-insert-state-p
+              (bound-and-true-p xah-fly-insert-state-q))))) ; older versions
+
+(defun my/org-present-command-mode-only (cmd)
+  "Filter for `menu-item': return CMD only in xah-fly-keys command mode."
+  (when (my/xah-command-mode-p) cmd))
+
+;;; Hooks and keybindings -----------------------------------------------
+
+(with-eval-after-load 'org-present
+  (define-key org-present-mode-keymap (kbd "C-c C-c") #'my/org-present-toggle-cursor)
+  ;; TAB reveals the next folded heading in xah command mode;
+  ;; in insert mode the filter returns nil, so TAB falls through to org-cycle
+  (define-key org-present-mode-keymap (kbd "TAB")
+    '(menu-item "" my/org-present-unfold-next
+                :filter my/org-present-command-mode-only))
+  (define-key org-present-mode-keymap (kbd "<tab>")
+    '(menu-item "" my/org-present-unfold-next
+                :filter my/org-present-command-mode-only))
+  (define-key org-present-mode-keymap (kbd "<right>")
+    '(menu-item "" org-present-next
+                :filter my/org-present-command-mode-only))
+  (define-key org-present-mode-keymap (kbd "<left>")
+    '(menu-item "" org-present-prev
+                :filter my/org-present-command-mode-only)))
+
 (add-hook 'org-present-mode-hook #'my/org-present-start)
 (add-hook 'org-present-mode-quit-hook #'my/org-present-end)
 (add-hook 'org-present-after-navigate-functions #'my/org-present-prepare-slide)
-;; Bind C-c C-p to org-present-mode
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c C-p") 'org-present))
-(defvar my/original-mode-line-format nil
-  "Backup of the original global mode line format.")
 
-(defvar my/original-mode-line-format nil
-  "Backup of the original global mode line format.")
+;;; Disabled experiments ------------------------------------------------
 
+;; (defvar my/original-mode-line-format nil
+;;   "Backup of the original global mode line format.")
+;;
 ;; (defun my/org-present-mode-line ()
 ;;   "Set a minimal global mode line showing only the time."
-;;   ;; Save the original on first use
 ;;   (unless my/original-mode-line-format
 ;;     (setq my/original-mode-line-format (default-value 'mode-line-format)))
 ;;   (setq-default mode-line-format
-;;                 (list
-;;                  " "
-;;                  '(:eval (format-time-string " %H:%M"))
-;;                  " ")))
-
+;;                 (list " " '(:eval (format-time-string " %H:%M")) " ")))
+;;
 ;; (defun my/org-present-restore-mode-line ()
 ;;   "Restore the original global mode line format."
 ;;   (when my/original-mode-line-format
 ;;     (setq-default mode-line-format my/original-mode-line-format)))
-
-;; ;; Apply minimal mode line when entering org-present
+;;
 ;; (add-hook 'org-present-mode-hook #'my/org-present-mode-line)
-
-;; ;; Restore original mode line when quitting org-present
 ;; (add-hook 'org-present-mode-quit-hook #'my/org-present-restore-mode-line)
-
-;; ;; (defun my/org-open-link-in-background (orig-fun &rest args)
-;; ;;   "Open Org link without switching to the buffer."
-;; ;;   (let ((current-window (selected-window)))
-;; ;;     (prog1
-;; ;;         (apply orig-fun args)
-;; ;;       (select-window current-window))))
-
-;; ;;(advice-add 'org-open-file :around #'my/org-open-link-in-background)
-
-;; ;; suppress the minibuffer reminder for displaying images as text/hex 
+;;
+;; (defun my/org-open-link-in-background (orig-fun &rest args)
+;;   "Open Org link without switching to the buffer."
+;;   (let ((current-window (selected-window)))
+;;     (prog1
+;;         (apply orig-fun args)
+;;       (select-window current-window))))
+;; (advice-add 'org-open-file :around #'my/org-open-link-in-background)
+;;
+;; ;; suppress the minibuffer reminder for displaying images as text/hex
 ;; (advice-add 'image-mode :around
 ;;             (lambda (orig-fn &rest args)
 ;;               (let ((inhibit-message t))
@@ -818,9 +813,6 @@
                   (propertize " " 'face '(:height 5.0)))
       (visual-fill-column-mode 1))))
 
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c w") #'my/org-writing-mode))
-
 ;; for exporting to pdf:
 (require 'ox-latex)
 
@@ -852,35 +844,29 @@
             (force-mode-line-update t)))
 
 (defun my-xah-fly-mode-indicator ()
-  (when (mode-line-window-selected-p)
-    (if my/xah-fly-command-mode
-        (propertize
-         " ^ "
-         'face '(:background "firebrick"
-                 :foreground "black"
-                 :weight bold))
-      (propertize
-       " > "
-       'face '(:background "gray68"
-               :foreground "black"
-               :weight bold)))))
+  "Red COMMAND tag for the mode line, shown only in command mode.
+Same tomato red as the command-mode cursor; shown in the selected window only."
+  (if (and my/xah-fly-command-mode
+           (mode-line-window-selected-p))
+      (propertize " ∅ "
+                  'face '(:background "tomato"
+                          :foreground "black"
+                          :weight bold))
+    ""))
 
 
 (setq-default mode-line-format
 	      '(
+		;; far left: command-mode indicator
+		(:eval (my-xah-fly-mode-indicator))
+		;; read-only key (the coloured dot is gone: the buffer name
+		;; below turns tomato when the buffer has unsaved changes)
 		(:eval
-		 (if buffer-read-only
-		     (propertize
-		      " 🗝️ "
-		      'face
-		      (list :foreground "000000"))
+		 (when buffer-read-only
 		   (propertize
-		    " ⬤ "
+		    " 🗝️ "
 		    'face
-		    (list :foreground
-			  (if (buffer-modified-p)
-			      "tomato"
-			    "#2e8b57")))))
+		    (list :foreground "000000"))))
 		;; (:eval
 		;;  (unless (derived-mode-p 'pdf-view-mode)
 		;;    (my-xah-fly-mode-indicator)))
@@ -899,9 +885,9 @@
 					(when ext (concat "." ext)))
 			      name)
 			    " ")
-		    ;; 'face (if (mode-line-window-selected-p)
-		    ;; 	      'font-lock-function-name-face
-		    ;; 	    'font-lock-string-face)
+		    ;; tomato when the buffer has unsaved changes
+		    'face (when (buffer-modified-p)
+			    '(:foreground "tomato"))
 		    'help-echo (buffer-file-name)
 		    )))
 
@@ -1085,6 +1071,48 @@
   :init
   (ivy-mode 1))
 
+(defun my/ivy-org-buffer-kill ()
+  "In `my/ivy-switch-org-buffer', kill the highlighted buffer and stay in the list.
+If the cursor isn't at the end of the input, kill the rest of the input as usual."
+  (interactive)
+  (if (not (eolp))
+      (ivy-kill-line)
+    (let* ((coll  (ivy-state-collection ivy-last))
+           (entry (assoc (ivy-state-current ivy-last) coll))
+           (enable-recursive-minibuffers t))   ; lets "Buffer modified; kill anyway?" ask
+      (when entry
+        (kill-buffer (cdr entry))
+        (unless (buffer-live-p (cdr entry))     ; you may have said no
+          (setf (ivy-state-collection ivy-last) (delete entry coll))
+          (ivy--reset-state ivy-last))))))
+
+(defvar my/ivy-org-buffer-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "C-k") #'my/ivy-org-buffer-kill)
+    map))
+
+(defun my/ivy-switch-org-buffer ()
+  "Switch to an org-mode buffer using ivy, excluding scratch and hidden buffers.
+C-k kills the highlighted buffer; M-o k does the same and closes the list."
+  (interactive)
+  (let ((org-buffers (seq-filter (lambda (buf)
+                                   (with-current-buffer buf
+                                     (and (derived-mode-p 'org-mode)
+                                          (not (string-match-p "^[ ]\\|\\*scratch\\*\\|editor-macros\\.org\\|birthday\\.org\\|life\\.org\\|work\\.org\\|\\*字典\\*\\|\\*辭典\\*"
+                                                               (buffer-name buf))))))
+                                 (buffer-list))))
+    (ivy-read "org buffers: "
+              (mapcar (lambda (buf)
+                        (cons (file-name-base (buffer-name buf)) buf))
+                      org-buffers)
+              :action (lambda (x) (switch-to-buffer (cdr x)))
+              :keymap my/ivy-org-buffer-map
+              :caller 'my/ivy-switch-org-buffer)))
+
+(ivy-set-actions
+ 'my/ivy-switch-org-buffer
+ '(("k" (lambda (x) (kill-buffer (cdr x))) "kill buffer")))
+
 ;; ------------------------------------------------------------------SUDO EDIT
 
 (defun sudo-edit (&optional arg)
@@ -1095,7 +1123,6 @@
     (find-file (concat "/sudo:root@localhost:" buffer-file-name))))
 
 ;;now you can call M-x sudo-edit on currently active buffer
-(global-set-key (kbd "C-c C-s") 'sudo-edit) 
 
 
 ;; ----------------------------------------------------------WINDOW MANAGEMENT
@@ -1130,6 +1157,28 @@
     (goto-char (point-min))
     (insert "#+SETUPFILE: ~/Documents/work-university/UG/ADMIN/curriculum-html-header.org\n")))
 
+;; o b in xah command mode (bound in keymap.el)
+(defvar my/bibliography-file "~/Documents/thinkout/bibliography.bib"
+  "Bibliography file inserted by `my/org-set-bibliography'.")
+
+(defun my/org-set-bibliography ()
+  "Set the buffer's #+bibliography: line to `my/bibliography-file'.
+Replaces an existing #+bibliography: line, otherwise adds one after the
+#+KEYWORD lines at the top of the file."
+  (interactive)
+  (save-excursion
+    (goto-char (point-min))
+    (let ((line (concat "#+bibliography: " my/bibliography-file))
+          (case-fold-search t))
+      (if (re-search-forward "^#\\+bibliography:.*$" nil t)
+          (replace-match line t t)
+        (goto-char (point-min))
+        (while (and (not (eobp)) (looking-at-p "#\\+"))
+          (forward-line 1))
+        (unless (bolp) (insert "\n"))
+        (insert line "\n"))))
+  (message "Bibliography: %s" my/bibliography-file))
+
 ;; hides the headers, switch to text mode to edit
 ;;(setq org-hidden-keywords '(title subtitle author date))
 
@@ -1143,8 +1192,6 @@
     (org-mode))
    (t
     (text-mode))))
-
-(global-set-key (kbd "C-S-o") #'toggle-text-org-mode)
 
 ;; forcing L-R window split over default top-bottom
 ;; (setq split-height-threshold nil)
@@ -1168,8 +1215,6 @@
                       org-buffers)
               :action (lambda (x) (switch-to-buffer (cdr x)))
               :caller 'my/ivy-switch-org-buffer)))
-
-(global-set-key (kbd "C-b") #'ivy-switch-buffer)
 
 (setq bookmark-set-fringe-mark nil)
 
@@ -1209,9 +1254,6 @@
                                          :foreground (face-background 'default)
                                          :background "#ffffff"))))
 
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c c") #'org-toggle-invert-text))
-
 ;; setting up org-agenda for academic calendar weeks
 (defun org-week-to-class-week (week)
   (1+ (mod (+ week 13 -1) 52)))
@@ -1241,107 +1283,8 @@
 (require 'xah-fly-keys)
 (xah-fly-keys-set-layout "qwerty")
 (xah-fly-keys 1)
-(with-eval-after-load 'xah-fly-keys
-  (define-key xah-fly-command-map (kbd "q") 'keyboard-escape-quit)
-  (define-key xah-fly-command-map (kbd "w") 'delete-window)
-  (define-key xah-fly-command-map (kbd "f") 'find-file)
-  (define-key xah-fly-command-map (kbd "SPC f")
-  (lambda ()
-    (interactive)
-    (find-file "~/.emacs.d/init.el")))
-  (define-key xah-fly-command-map (kbd "#") 'execute-extended-command)
-  (define-key xah-fly-command-map (kbd "z") 'undo)'ivy-switch-buffer
-  (define-key xah-fly-command-map (kbd ",") 'previous-buffer)
-  (define-key xah-fly-command-map (kbd ".") 'next-buffer)
-  (define-key xah-fly-command-map (kbd "b") 'my/ivy-switch-org-buffer)
-  (define-key xah-fly-insert-map (kbd "<escape>") 'xah-fly-command-mode-activate)
-  (define-key xah-fly-command-map (kbd "RET") 'xah-fly-insert-mode-activate)
-  (define-key xah-fly-insert-map (kbd "<C-tab>") 'other-window)
-  (define-key xah-fly-command-map (kbd "a") 'mark-whole-buffer)
-  (define-key xah-fly-command-map (kbd "s") 'save-buffer)
-  ;; (define-key xah-fly-command-map (kbd "'") 'enlarge-window-horizontally)
-  ;; (define-key xah-fly-command-map (kbd ";") 'shrink-window-horizontally)
-  (define-key xah-fly-command-map (kbd ";") 'my/enlarge-window-horizontally)
-  (define-key xah-fly-command-map (kbd "'") 'my/shrink-window-horizontally)
-  ;;(define-key xah-fly-command-map (kbd "1") 'delete-other-windows)
-  (define-key xah-fly-command-map (kbd "1") (lambda () (interactive) (switch-to-buffer "*scratch*") (delete-other-windows)))
-  (define-key xah-fly-command-map (kbd "SPC k") 'kill-current-buffer)
-  (define-key xah-fly-command-map (kbd "/") 'xah-next-window-or-frame)
-  (define-key xah-fly-command-map (kbd ">") (lambda () (interactive)
-					      (with-selected-window
-						  (other-window-for-scrolling)
-						(next-buffer))))
-  (define-key xah-fly-command-map (kbd "<") (lambda () (interactive)
-					      (with-selected-window
-						  (other-window-for-scrolling)
-						(previous-buffer))))
-  (define-key xah-fly-command-map (kbd "l") 'read-only-mode)
-  ;; (define-key xah-fly-command-map (kbd "SPC a") 'org-agenda-list)
-  ;; (define-key xah-fly-command-map (kbd "SPC t") 'org-todo-list)
-  (define-key xah-fly-command-map (kbd "t") 'org-todo)
-  ;; (define-key xah-fly-command-map (kbd "SPC o") 'org-open-at-point)
-  (define-key xah-fly-command-map (kbd "SPC <left>") #'winner-undo)
-  (define-key xah-fly-command-map (kbd "2") #'winner-undo)  
-  (define-key xah-fly-command-map (kbd "SPC <right>") #'winner-redo)
-  (define-key xah-fly-command-map (kbd "SPC <prior>") #'isearch-backward)
-  (define-key xah-fly-command-map (kbd "SPC <next>") #'isearch-forward)
-  (define-key xah-fly-command-map (kbd "8") #'toggle-text-org-mode)
-  (define-key xah-fly-command-map (kbd "m") #'cua-set-mark)
-  (define-key xah-fly-command-map (kbd "SPC l") 'org-store-link)
-  (define-key xah-fly-command-map (kbd "SPC i") 'org-insert-link)
-  (define-key xah-fly-command-map (kbd "@") 'org-cite-insert)
-  ;; (define-key xah-fly-command-map (kbd "SPC m")
-  ;; 	      (lambda ()
-  ;; 		(interactive)
-  ;; 		(let ((org-agenda-skip-function
-  ;; 		       (lambda ()
-  ;; 			 (let ((scheduled (org-entry-get nil "SCHEDULED")))
-  ;; 			   (when (and scheduled
-  ;; 				      (time-less-p (current-time)
-  ;; 						   (org-time-string-to-time scheduled)))
-  ;; 			     (org-end-of-subtree t))))))
-  ;; 		  (org-tags-view nil "marking"))))
-  (define-key xah-fly-command-map (kbd "SPC <home>") 'kill-whole-line)
-  (define-key xah-fly-command-map (kbd "SPC w") 'my/org-writing-mode)
-  (define-key xah-fly-command-map (kbd "p") 'org-timer-show-remaining-time)
-  (define-key xah-fly-command-map (kbd "SPC p") 'org-timer-set-timer)
-  (define-key xah-fly-command-map (kbd "d") 'my-chinese-lookup)
-  (define-key xah-fly-command-map (kbd "h") 'phonetic-lookup)
-  (define-key xah-fly-command-map (kbd "H") 'phonetic-lookup-prompt)
-  (define-key xah-fly-command-map (kbd "C") 'my-cedict-search-by-pinyin)
-  (define-key xah-fly-command-map (kbd "SPC c") 'cangjie-lookup-char)
-  (define-key xah-fly-insert-map (kbd "C-=")
-	      (lambda () (interactive) (my-adjust-han-scale 1)))
-  (define-key xah-fly-insert-map (kbd "C--")
-	      (lambda () (interactive) (my-adjust-han-scale -1)))
-  (define-key xah-fly-command-map (kbd "=") 'text-scale-increase)
-  (define-key xah-fly-command-map (kbd "-") 'text-scale-decrease)
-  (define-key xah-fly-command-map (kbd "g") 'keyboard-quit)
-  (define-key xah-fly-command-map (kbd "n") 'xah-new-empty-buffer)
-  (define-key xah-fly-command-map (kbd "r") 'recentf-open)
-  (define-key xah-fly-command-map (kbd "SPC r") 'replace-string)
-  (define-key xah-fly-command-map (kbd "SPC a") 'xah-select-block))
-
-
-(defvar my-org-map
-  (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "o") #'org-open-at-point)
-    (define-key map (kbd "a") #'org-agenda-list)
-    (define-key map (kbd "t") #'org-todo-list)
-    (define-key map (kbd "c") #'org-capture)
-    (define-key map (kbd "l") #'org-store-link)
-    (define-key map (kbd "i") #'org-insert-link)
-    (define-key map (kbd "m") #'org-marking-list)
-    (define-key map (kbd "h") #'org-headers)
-    (define-key map (kbd "n") #'org-capture-note)
-    (define-key map (kbd "z") #'org-capture-zidian-note)
-    (define-key map (kbd "d") #'my-cedict-add-entry)
-    (define-key map (kbd "s") #'org-open-link-below)
-    (define-key map (kbd "p") #'org-toggle-inline-images)
-    (define-key map (kbd "r") #'org-toggle-invert-text)
-    (define-key map (kbd "f") #'org-capture-finalize)
-    map))
-(define-key xah-fly-command-map (kbd "o") my-org-map)
+;; all key bindings live in keymap.el (needs xah-fly-keys enabled first)
+(load (expand-file-name "keymap.el" user-emacs-directory))
 
 ;; (defun org-marking-list ()
 ;;   (interactive)
@@ -1370,33 +1313,7 @@
                    (org-end-of-subtree t)))))))
     (org-tags-view nil "marking")))
 
-(with-eval-after-load 'xah-fly-keys
-  (defun my/split-window-right-scratch ()
-    "Split window right and show *scratch* in the new window."
-    (interactive)
-    (split-window-right)
-    (other-window 1)
-    (switch-to-buffer "*scratch*"))
-
-  (define-key xah-fly-command-map (kbd "SPC =") #'my/split-window-right-scratch))
-
-(with-eval-after-load 'xah-fly-keys
-  (defun my/split-window-below-scratch ()
-    (interactive)
-    (split-window-below)
-    (other-window 1)
-    (switch-to-buffer "*scratch*"))
-
-  (define-key xah-fly-command-map (kbd "SPC -") #'my/split-window-below-scratch))
-
 (setq shift-select-mode t)
-
-(with-eval-after-load 'isearch
-  (define-key isearch-mode-map (kbd "<up>") #'isearch-repeat-backward)
-  (define-key isearch-mode-map (kbd "<down>") #'isearch-repeat-forward)
-
-  (define-key minibuffer-local-isearch-map (kbd "<up>") #'isearch-repeat-backward)
-  (define-key minibuffer-local-isearch-map (kbd "<down>") #'isearch-repeat-forward))
 
 (setq org-latex-image-default-width nil)
 
@@ -1412,32 +1329,58 @@
 ;;                     (window-height . 0.4)))))
 ;;             (select-window win)))))
 
-(defvar my-org-link-custom-p nil
-  "Tracks whether the custom split-window link behavior is active.")
+;; open org links in a new split chosen by the current window's shape:
+;; wider than tall -> split left/right, link opens on the right
+;; taller than wide -> split top/bottom, link opens below
+;; toggle on/off with `my/org-toggle-link-split' (o s in xah command mode)
 
-(defun org-open-link-below ()
-  "Toggle between opening Org links in a 40% bottom split or the default behavior."
+(defvar my/org-link-split-by-shape t
+  "When non-nil, Org links open in a split chosen by the window's shape.")
+
+(defun my/org-link-split-display (buffer alist)
+  "Show BUFFER in a new window split off the selected window.
+Split right if the window is wider than tall, otherwise below.
+If it is the only window in the frame, the new window takes 1/3
+of the space (2:1 split); otherwise the split is 50/50."
+  (let* ((win  (selected-window))
+         (side (if (> (window-pixel-width win) (window-pixel-height win))
+                   'right
+                 'below))
+         ;; negative SIZE = size of the NEW window, in columns or lines
+         (size (when (one-window-p t)
+                 (- (/ (if (eq side 'right)
+                           (window-total-width win)
+                         (window-total-height win))
+                       3))))
+         (new  (ignore-errors (split-window win size side))))
+    ;; if the window is too small to split, return nil so Emacs
+    ;; falls back to its normal display behaviour
+    (when new
+      (window--display-buffer buffer new 'window alist))))
+
+(defun my/org-open-at-point-split (orig-fun &rest args)
+  "Open Org links in a shape-based split, except elisp/shell links.
+Elisp/shell links are skipped so buffers they create (Geiser, R) still
+go to their `display-buffer-alist' side windows."
+  (let ((type (ignore-errors
+                (org-element-property :type (org-element-context)))))
+    (if (or (not my/org-link-split-by-shape)
+            (member type '("elisp" "shell")))
+        (apply orig-fun args)
+      (let ((display-buffer-overriding-action '(my/org-link-split-display))
+            (org-link-frame-setup
+             (cons '(file . find-file-other-window) org-link-frame-setup)))
+        (apply orig-fun args)))))
+
+(with-eval-after-load 'org
+  (advice-add 'org-open-at-point :around #'my/org-open-at-point-split))
+
+(defun my/org-toggle-link-split ()
+  "Toggle shape-based splitting when opening Org links."
   (interactive)
-  (require 'org)
-  (if my-org-link-custom-p
-      ;; Revert to default behavior
-      (setf (alist-get 'file org-link-frame-setup) 'find-file-other-window)
-    ;; Apply your custom split behavior
-    (setf (alist-get 'file org-link-frame-setup)
-          (lambda (path)
-            (let ((win
-                   (display-buffer
-                    (find-file-noselect path)
-                    `(display-buffer-in-direction
-                      (direction . below)
-                      (window . ,(selected-window))
-                      (window-height . 0.4)))))
-              (select-window win)))))
-  
-  ;; Update state and notify user
-  (setq my-org-link-custom-p (not my-org-link-custom-p))
-  (message "Org link behavior: %s" 
-           (if my-org-link-custom-p "split below" "other window")))
+  (setq my/org-link-split-by-shape (not my/org-link-split-by-shape))
+  (message "Org link behavior: %s"
+           (if my/org-link-split-by-shape "split by window shape" "other window")))
 
 (add-hook 'org-agenda-mode-hook
           (lambda ()
@@ -1476,6 +1419,7 @@
 
 (add-to-list 'load-path "~/.emacs.d/lisp")
 (require 'tongzhuo)
+(require 'xah-dired-split)
 
 (defun xah-select-current-line-or-block ()
   (interactive)
@@ -1505,24 +1449,43 @@
 (setq org-export-with-smart-quotes t)
 
 ;; the following code displays contents of a link in the minibuffer instead of the path to the link
-(defun my/org-heading-first-line (file search-option)
-  "Return the first non-blank line under the heading found by
-SEARCH-OPTION in FILE, or nil if it can't be found."
-  (when-let ((buf (ignore-errors (find-file-noselect file))))
-    (with-current-buffer buf
-      (org-with-wide-buffer
-       (when (ignore-errors (org-link-search search-option) t)
-         (org-back-to-heading t)
-         ;; skip past planning line + property/logbook drawers
-         (org-end-of-meta-data t)
-         (let ((limit (save-excursion (or (outline-next-heading) (point-max)))))
-           (skip-chars-forward " \t\n" limit)
-           (when (< (point) limit)
-             (buffer-substring-no-properties (point) (line-end-position)))))))))
+(defun my/org-heading-first-line (file &optional search-option)
+  "Return the first non-blank line under a heading in FILE.
+With SEARCH-OPTION (e.g. \"*Heading\"), use the heading it points to;
+without one (a plain link to the file), use the file's first heading.
+Return nil if nothing suitable is found.
+The file is read into a temporary buffer, so hovering never opens it."
+  (when (file-readable-p file)
+    (let ((visiting (find-buffer-visiting file)))
+      (with-temp-buffer
+        ;; use unsaved edits if the file is already open, else read it from disk
+        (if visiting
+            (insert (with-current-buffer visiting
+                      (save-restriction
+                        (widen)
+                        (buffer-substring-no-properties (point-min) (point-max)))))
+          (insert-file-contents file))
+        (let ((org-startup-with-inline-images nil)
+              (org-startup-with-latex-preview nil))
+          (delay-mode-hooks (org-mode)))   ; skip your org-mode-hook (org-modern, valign...)
+        (goto-char (point-min))
+        (when (if search-option
+                  ;; never ask "create this as a new heading?" on hover
+                  (let ((org-link-search-must-match-exact-headline t))
+                    (ignore-errors (org-link-search search-option) t))
+                (re-search-forward org-outline-regexp-bol nil t))
+          (org-back-to-heading t)
+          ;; skip past planning line + property/logbook drawers
+          (org-end-of-meta-data t)
+          (let ((limit (save-excursion (or (outline-next-heading) (point-max)))))
+            (skip-chars-forward " \t\n" limit)
+            (when (< (point) limit)
+              (buffer-substring-no-properties (point) (line-end-position)))))))))
 
 (defun my/org-file-link-help-echo (_window object position)
-  "Tooltip for file links: first line of target heading if there's
-a search option, otherwise fall back to the raw link."
+  "Tooltip for file links to org files: the first line under the target
+heading, or under the file's first heading when the link has no
+search option. Falls back to the raw link."
   (with-current-buffer object
     (save-excursion
       (goto-char position)
@@ -1530,7 +1493,7 @@ a search option, otherwise fall back to the raw link."
              (raw-link (org-element-property :raw-link context))
              (path (org-element-property :path context))
              (search-option (org-element-property :search-option context)))
-        (or (when (and path search-option (string-match-p "\\.org\\'" path))
+        (or (when (and path (string-match-p "\\.org\\'" path))
               (my/org-heading-first-line (expand-file-name path) search-option))
             (format "LINK: %s" raw-link))))))
 
@@ -1553,6 +1516,32 @@ a search option, otherwise fall back to the raw link."
     (funcall orig-fn help)))
 
 (advice-add 'tooltip-show-help-non-mode :around #'my/scale-help-echo)
+
+;; show the same link preview in the echo area when the cursor sits on a link
+(defvar my/org-link-echo-last nil
+  "Last preview shown by `my/org-link-echo', so it can be replaced.")
+
+(defun my/org-link-echo ()
+  "In org buffers, echo the help-echo text of the link at point."
+  (when (and (derived-mode-p 'org-mode)
+             (not (active-minibuffer-window))
+             ;; don't overwrite other messages (e.g. "saved!"), only our own
+             (or (null (current-message))
+                 (equal (current-message) my/org-link-echo-last)))
+    (let* ((he (get-char-property (point) 'help-echo))
+           (text (cond ((functionp he)
+                        (ignore-errors
+                          (funcall he (selected-window) (current-buffer) (point))))
+                       ((stringp he) he))))
+      (when (stringp text)
+        (let ((message-log-max nil))   ; keep previews out of *Messages*
+          (setq my/org-link-echo-last (my/propertize-han text))
+          (message "%s" my/org-link-echo-last))))))
+
+(defvar my/org-link-echo-timer nil)
+(when (timerp my/org-link-echo-timer)
+  (cancel-timer my/org-link-echo-timer))
+(setq my/org-link-echo-timer (run-with-idle-timer 0.3 t #'my/org-link-echo))
 
 ;;------------------------------------------------------------------------------org-capture-note
 
@@ -1642,7 +1631,91 @@ book notes file, then replace the term with a link to the new heading."
                (function my/org-capture-zidian-target)
                "%?"))
 
-(global-set-key (kbd "C-c z") #'org-capture-zidian-note)
+;;----------------------------------------bibliography capture (o c b)
+
+;; o c b opens a sub-menu: b = @book, a = @article, i = @incollection.
+;; each field is asked for in turn; leave a field blank to skip it
+;; (empty fields are removed before the entry is saved).
+;; the entry is appended to `my/bibliography-file' (see o b section).
+
+(setq org-capture-templates
+      (append
+       org-capture-templates
+       `(("b" "bibliography")
+
+         ("bb" "@book" plain (file my/bibliography-file)
+          ,(concat "@book{%^{Citation key},\n"
+                   "  author    = {%^{Author (Last, First and Last, First)}},\n"
+                   "  title     = {%^{Title}},\n"
+                   "  publisher = {%^{Publisher}},\n"
+                   "  address   = {%^{Place of publication}},\n"
+                   "  edition   = {%^{Edition}},\n"
+                   "  year      = {%^{Year}}\n"
+                   "}%?")
+          :empty-lines-before 1)
+
+         ("ba" "@article" plain (file my/bibliography-file)
+          ,(concat "@article{%^{Citation key},\n"
+                   "  author  = {%^{Author (Last, First and Last, First)}},\n"
+                   "  title   = {%^{Title}},\n"
+                   "  journal = {%^{Journal}},\n"
+                   "  volume  = {%^{Volume}},\n"
+                   "  number  = {%^{Issue number}},\n"
+                   "  pages   = {%^{Pages (e.g. 12--34)}},\n"
+                   "  doi     = {%^{DOI}},\n"
+                   "  year    = {%^{Year}}\n"
+                   "}%?")
+          :empty-lines-before 1)
+
+         ("bi" "@incollection" plain (file my/bibliography-file)
+          ,(concat "@incollection{%^{Citation key},\n"
+                   "  author    = {%^{Author (Last, First and Last, First)}},\n"
+                   "  title     = {%^{Chapter title}},\n"
+                   "  booktitle = {%^{Book title}},\n"
+                   "  editor    = {%^{Editor(s)}},\n"
+                   "  publisher = {%^{Publisher}},\n"
+                   "  address   = {%^{Place of publication}},\n"
+                   "  pages     = {%^{Pages (e.g. 12--34)}},\n"
+                   "  year      = {%^{Year}}\n"
+                   "}%?")
+          :empty-lines-before 1))))
+
+(defun my/bib-capture-remove-empty-fields ()
+  "In a bibliography capture, delete fields that were left blank."
+  (when (string-prefix-p "b" (or (org-capture-get :key) ""))
+    (save-excursion
+      (goto-char (point-min))
+      (while (re-search-forward "^[ \t]*[a-z]+[ \t]*=[ \t]*{},?[ \t]*\n" nil t)
+        (replace-match ""))
+      ;; the last remaining field must not end with a comma
+      (goto-char (point-min))
+      (while (re-search-forward ",\\([ \t]*\n}\\)" nil t)
+        (replace-match "\\1")))))
+
+(add-hook 'org-capture-prepare-finalize-hook #'my/bib-capture-remove-empty-fields)
+
+(defun my/bib-capture-check-duplicate-key ()
+  "In a bibliography capture, warn if the citation key is already in the file.
+Answer n to keep the capture open so you can change the key, then
+finalize again (C-c C-c or o f)."
+  (when (string-prefix-p "b" (or (org-capture-get :key) ""))
+    (save-excursion
+      (goto-char (point-min))
+      (when (re-search-forward "@[A-Za-z]+[ \t]*{[ \t]*\\([^,\n]+?\\)[ \t]*," nil t)
+        (let* ((key (match-string-no-properties 1))
+               (re (concat "^[ \t]*@[A-Za-z]+[ \t]*{[ \t]*"
+                           (regexp-quote key) "[ \t]*,"))
+               (case-fold-search t))
+          (save-restriction
+            (widen)   ; the capture buffer is narrowed to the new entry
+            ;; more than one match = the new entry plus an existing one
+            (when (and (> (how-many re (point-min) (point-max)) 1)
+                       (not (y-or-n-p
+                             (format "Citation key \"%s\" already exists in the bibliography. Save anyway? "
+                                     key))))
+              (user-error "Change the citation key, then C-c C-c (or o f) to save"))))))))
+
+(add-hook 'org-capture-prepare-finalize-hook #'my/bib-capture-check-duplicate-key)
 
 ;; cant write org-captures if everything is set to read-only!
 ;;(add-hook 'find-file-hook #'read-only-mode)
@@ -1699,18 +1772,94 @@ book notes file, then replace the term with a link to the new heading."
 
 (add-hook 'pre-command-hook #'my/block-typing)
 
-;; belt and braces: remap plain typing to nothing in the command map
-(with-eval-after-load 'xah-fly-keys
-  (define-key xah-fly-command-map [remap self-insert-command] #'ignore))
-
-;; your backtick -> * binding is a lambda, so the hook can't recognise it
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "`")
-    (lambda () (interactive)
-      (unless my/xah-fly-command-mode (insert "*")))))
-
 (defun my-xah-copy-message (&rest _)
   "Display a message after copying with xah-copy-line-or-region."
   (message "Copied to clipboard"))
 
 (advice-add 'xah-copy-line-or-region :after #'my-xah-copy-message)
+
+(defun my/xah-insert-mode-for-pdf-view (&optional _frame)
+  (when (and (bound-and-true-p xah-fly-keys)
+             (derived-mode-p 'pdf-view-mode))
+    (xah-fly-insert-mode-activate)))
+
+(add-hook 'window-buffer-change-functions #'my/xah-insert-mode-for-pdf-view)
+(add-hook 'window-selection-change-functions #'my/xah-insert-mode-for-pdf-view)
+
+(setq large-file-warning-threshold (* 60 1024 1024)) ; 60 MB
+
+(setq server-client-instructions nil)
+
+(add-hook 'server-after-make-frame-hook #'xah-fly-command-mode-activate)
+
+(add-hook 'server-after-make-frame-hook
+          (lambda () (select-frame-set-input-focus (selected-frame))))
+
+(defvar-local my/abbrev-undone-at nil
+  "Marker at the start of the last abbrev expansion in this buffer.")
+
+(defun my/abbrev-expand ()
+  "Expand abbrevs, except where the last expansion was deleted back to the abbrev."
+  (let ((start (save-excursion (skip-syntax-backward "w") (point))))
+    (unless (and my/abbrev-undone-at
+                 (= start my/abbrev-undone-at))
+      (let ((sym (abbrev--default-expand)))
+        (when sym
+          (setq my/abbrev-undone-at (copy-marker start)))
+        sym))))
+
+(setq-default abbrev-expand-function #'my/abbrev-expand)
+
+;;------------------------------------------------------------------ABBREV LOOKUP
+
+(require 'subr-x)   ; for `string-remove-suffix'
+
+(defun my/abbrev-file-entries ()
+  "Return the abbrevs in `abbrev-file-name' as a list of (TABLE ABBREV EXPANSION).
+The file is read as data, not evaluated."
+  (when (file-readable-p abbrev-file-name)
+    (with-temp-buffer
+      (insert-file-contents abbrev-file-name)
+      (goto-char (point-min))
+      (let (entries form)
+        (while (setq form (ignore-errors (read (current-buffer))))
+          ;; each form looks like: (define-abbrev-table 'TABLE '((ABBREV EXPANSION ...) ...))
+          (when (eq (car-safe form) 'define-abbrev-table)
+            (let ((table (cadr (nth 1 form)))
+                  (defs  (cadr (nth 2 form))))
+              (dolist (d defs)
+                (when (and (stringp (car-safe d)) (stringp (nth 1 d)))
+                  (push (list table (car d) (nth 1 d)) entries))))))
+        (nreverse entries)))))
+
+(defun my/abbrev-lookup (word)
+  "Search `abbrev-file-name' for an abbrev that expands to WORD.
+If one exists, show it in the echo area. If not, offer to define one
+for the current major mode with `define-mode-abbrev'."
+  (interactive
+   (let ((default (if (use-region-p)
+                      (buffer-substring-no-properties (region-beginning) (region-end))
+                    (thing-at-point 'word t))))
+     (list (read-string (format-prompt "Find abbrev for" default)
+                        nil nil default))))
+  (let ((hits (seq-filter (lambda (e) (string-equal-ignore-case (nth 2 e) word))
+                          (my/abbrev-file-entries))))
+    (cond
+     (hits
+      (message "%s"
+               (mapconcat (lambda (e)
+                            (format "%s → %s  (%s)"
+                                    (propertize (nth 1 e) 'face 'bold)
+                                    (nth 2 e)
+                                    (string-remove-suffix "-abbrev-table"
+                                                          (symbol-name (nth 0 e)))))
+                          hits "   |   ")))
+     ((y-or-n-p (format "No def found for \"%s\", would you like to add one? " word))
+      (unless local-abbrev-table
+        (user-error "No abbrev table for %s; can't add a mode abbrev here" major-mode))
+      (let ((abbrev (read-string (format "Abbrev for \"%s\": " word))))
+        (define-mode-abbrev abbrev word)
+        (write-abbrev-file abbrev-file-name nil)   ; save now so the next lookup finds it
+        (message "Added %s → %s (%s)" abbrev word major-mode))))))
+
+(setq dired-listing-switches "-al --group-directories-first")
